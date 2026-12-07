@@ -2,7 +2,7 @@
 
 Text-to-image retrieval that uses a graph neural network to **re-rank** the results of a frozen CLIP model, and **explains every ranking** with the graph edges that actually produced it.
 
-Built on Visual Genome (108K images) with a self-built, human-reviewed Vietnamese multimodal knowledge graph. Course project for *Machine Learning on Graph Data*.
+Evaluated on Visual Genome (108K images) and Flickr30k, with a self-built, human-reviewed Vietnamese multimodal knowledge graph for a transfer test. Course project for *Machine Learning on Graph Data*.
 
 `Python 3.11` · `PyTorch` · `PyTorch Geometric` · `OpenCLIP` · `FAISS` · `Gradio` · `uv`
 
@@ -52,9 +52,26 @@ Source: `results/tables/main.csv`. The graph row is `clip_graph_vg_lr1e4`.
 **What the numbers say, without spin:**
 
 - Re-ranking lifts R@10 from 0.2018 to 0.2492 (+23%) and MRR from 0.1076 to 0.1284 (+19%).
-- The two controls reach nearly the same scores. On Visual Genome, the gain comes mostly from the learned re-ranking head, **not yet demonstrably from the edge structure**. The ablations exist to catch exactly this, and the result is reported as found.
+- The two controls reach nearly the same scores. On Visual Genome, the gain comes mostly from the learned re-ranking head, **not demonstrably from the edge structure**. The ablations exist to catch exactly this, and the result is reported as found.
 - Absolute recall is a lower bound: each image is represented by only 5 sampled region descriptions.
 - CLIP has std = 0 because it is frozen and FAISS Flat is deterministic. The three seeds are not independent measurements.
+
+### Other datasets and methods
+
+Same pipeline and protocol, 3 seeds. Sources: `results/tables/level1_flickr30k_test.csv`, `mmkg_transfer.csv`, `g_retriever_test.csv`.
+
+| Setting | Model | R@10 | MRR@100 |
+|---|---|---|---|
+| Flickr30k test | CLIP (frozen) | 0.8250 | 0.6045 |
+| | CLIP + GraphSAGE | 0.8553 | 0.6432 |
+| | Same re-ranker, no graph | 0.8556 | 0.6447 |
+| Vietnamese MMKG, models trained on Visual Genome and applied unchanged (318 queries) | CLIP (frozen) | 0.4686 | 0.2766 |
+| | CLIP + GraphSAGE | 0.4696 | 0.2836 |
+| | Same re-ranker, no graph | 0.4623 | 0.2861 |
+| Visual Genome test, G-Retriever-style subgraph selection (PCST, reproduced) | PCST + GraphSAGE | 0.2474 | 0.1278 |
+| | Same re-ranker, no graph | 0.2485 | 0.1277 |
+
+The pattern repeats: the re-ranker beats frozen CLIP on Flickr30k, and the no-graph control matches the graph model everywhere, including on the MMKG and with the reproduced PCST method. The honest conclusion is that this work built a faithful, testable graph pipeline and showed where it does **not** yet help, rather than a graph advantage.
 
 ### Explanation quality
 
@@ -67,6 +84,8 @@ Integrated Gradients, top-10 edges, 20 test queries × 3 seeds (60 records), com
 | Sparsity (share of the subgraph used) | 0.375 | n/a |
 
 Removing the explained edges hurts the ranking about 37× more in score and 10× more in rank than removing random edges (one-sided Wilcoxon p = 9.5e-7 and 4.9e-4). This is the faithfulness check: an explanation that does not change the prediction when removed would be a post-hoc story.
+
+The same check on the Vietnamese MMKG (954 records, `results/tables/xai_mmkg.csv`): rank drop 0.82 for explained edges versus 0.10 for random edges, and Fidelity+ 0.0094 versus 0.0001.
 
 ![Explanation path for one result](results/figures/query_path.png)
 
@@ -81,7 +100,7 @@ A small multimodal knowledge graph built from scratch for Vietnamese cultural he
 | Images | 380 |
 | Candidates screened | 848 entities, 3,581 triples, 5,093 images |
 
-Images are filtered by licence and author attribution, deduplicated by SHA-1, and capped per entity. Every dropped row is counted in `mmkg/build_report.json`. Details: `data_cards/mmkg_vi.md`. It is built and reviewed but **not yet used in experiments**.
+Images are filtered by licence and author attribution, deduplicated by SHA-1, and capped per entity. Every dropped row is counted in `mmkg/build_report.json`. Details: `data_cards/mmkg_vi.md`. It is used as a transfer test set (table above), not for training. One caveat is recorded in `results/tables/mmkg_transfer_query_spread.csv`: for Vietnamese queries, most top-1 results collapse onto a few images, so those scores should be read with care.
 
 ## Engineering practices
 
@@ -92,7 +111,7 @@ Images are filtered by licence and author attribution, deduplicated by SHA-1, an
 
 ## Quick start
 
-Needs about 8 GB RAM and 10 GB disk, no GPU.
+Needs about 8 GB RAM and 10 GB disk, no GPU. Commands for every experiment level are in [`REPRODUCE.md`](REPRODUCE.md).
 
 ```bash
 uv sync --group ml --group graph --group demo
@@ -117,16 +136,18 @@ Open <http://127.0.0.1:7860> and try `man riding a horse`. Full setup, data down
 | `results/` | Summary tables, figures, per-run records |
 | `reports/` | Technical report, slides, 5 success and 5 failure case studies |
 | `docs/decisions/` | Architecture Decision Records |
+| `REPRODUCE.md` | What to install and run for each level, and the demo |
 | `docs/guides/` | Step-by-step guides; `de-bai-va-huong-dan.md` is the Vietnamese assignment walkthrough |
 
 ## Status
 
 | Done | In progress / not done |
 |---|---|
-| Visual Genome baseline, GraphSAGE re-ranking, ablations | Second public dataset |
-| Per-group evaluation (nDCG@10, image-to-text, query groups) | Reproducing a 2024+ method (G-Retriever PCST, ADR-0051) |
-| Quantitative explanation evaluation | Running the best model on the Vietnamese MMKG |
-| Vietnamese MMKG built and reviewed | Transfer analysis |
+| Visual Genome baseline, GraphSAGE re-ranking, ablations | Showing a gain that comes from graph structure (controls match so far) |
+| Second public dataset (Flickr30k) | Level-4 extension: a new algorithm, video, or a user study |
+| Reproduced a 2024 method (G-Retriever PCST, ADR-0051) | Live demo and backup video for the oral defence |
+| Quantitative explanation evaluation, on VG and the MMKG | |
+| Vietnamese MMKG built, reviewed, used for transfer | |
 
 ## My contribution
 

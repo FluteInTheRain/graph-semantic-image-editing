@@ -34,6 +34,7 @@
 16. [Gợi ý lộ trình thực hiện](#16-gợi-ý-lộ-trình-thực-hiện)
 17. [Bản đồ repo](#17-bản-đồ-repo)
 18. [Thành viên / Đóng góp](#18-thành-viên--đóng-góp)
+19. [Cài đặt và chạy lại](#19-cài-đặt-và-chạy-lại)
 
 ### 🧭 Gợi ý thứ tự đọc
 
@@ -42,6 +43,7 @@
 | Mới vào, chưa biết gì | §1 → §2 → §3 → §4 → §5 → §7 → §9 |
 | Chuẩn bị code | §5 → §6 → §10 → §11 → §12 → §17 |
 | Chuẩn bị nộp bài / vấn đáp | §9 → §13 → §14 (và ôn lại §10, §12 vì giảng viên hay hỏi) |
+| Muốn chạy lại kết quả | §19 |
 
 ---
 
@@ -396,7 +398,7 @@ Nguồn: PDF §3. Không bắt buộc web hoàn chỉnh; notebook hoặc giao di
 
 ### Cấp độ 2 – trần 8.5
 
-- [ ] Thực nghiệm trên **ít nhất 2 tập công khai**.
+- [x] Thực nghiệm trên **ít nhất 2 tập công khai**. → Flickr30k chạy lại pipeline cấp độ 1 (ADR-0050), 3 seed, val + test (`results/tables/level1_flickr30k_test.csv`, `level1_flickr30k_val.csv`)
 - [ ] Triển khai hoặc tái lập **1 phương pháp mới từ năm 2024 trở lại đây** về multimodal KG, graph-enhanced retrieval hoặc explainable graph retrieval. Chỉ cần 1. Ví dụ: NativE (SIGIR 2024), AdaMF-MAT (LREC-COLING 2024), Mixed-Curvature MMKGC (AAAI 2025) (PDF §2, §10).
 - [ ] Đánh giá trên **cùng pipeline và cách chia** của cấp độ 1.
 - [ ] Xây bộ **tối thiểu 20 truy vấn đánh giá**, có nhóm **truy vấn gián tiếp** (kiểu child – plays – football).
@@ -404,12 +406,12 @@ Nguồn: PDF §3. Không bắt buộc web hoàn chỉnh; notebook hoặc giao di
 
 ### Cấp độ 3 – trần 10
 
-- [x] Đánh giá giải thích **định lượng**: **fidelity**, **validity**, **sparsity**, bằng chứng cụ thể cho **tối thiểu 10 truy vấn**. → explainer chốt trên val (Integrated Gradients, `m = 10`), test chạy một lần trên 20 truy vấn × 3 seed: `results/tables/xai_level3.csv`, từng truy vấn: `results/tables/xai_level3_test_queries.csv` (ADR-0016)
+- [x] Đánh giá giải thích **định lượng**: **fidelity**, **validity**, **sparsity**, bằng chứng cụ thể cho **tối thiểu 10 truy vấn**. → explainer chốt trên val (Integrated Gradients, `m = 10`), test chạy một lần trên 20 truy vấn × 3 seed: `results/tables/xai_level3.csv`, từng truy vấn: `results/tables/xai_level3_test_queries.csv` (ADR-0016); thêm trên MMKG tiếng Việt (318 truy vấn × 3 seed, cùng lựa chọn của VG): `results/tables/xai_mmkg.csv` (ADR-0054)
   - Fidelity theo đề: bỏ hoặc làm nhiễu cạnh/đường đi dùng làm giải thích thì điểm hoặc thứ hạng phải thay đổi theo hướng hợp lý.
-- [ ] **Tự xây một MMKG nhỏ** cho một miền hẹp, **ưu tiên tiếng Việt**. Quy mô gợi ý: **50–150 thực thể**, **300–1.000 triple**, **200–500 ảnh**. → đã thu thập, dựng, duyệt sơ bộ bằng AI và duyệt bởi người (119 thực thể, 303 triple, 380 ảnh): `mmkg/`, `data_cards/mmkg_vi.md`, ADR-0050, ADR-0052
-- [ ] Chạy **phương pháp tốt nhất** từ cấp độ 1/2 trên dữ liệu này.
-- [ ] Mô tả nguồn dữ liệu, cách liên kết ảnh – thực thể.
-- [ ] Phân tích **khả năng chuyển giao** (transferability).
+- [x] **Tự xây một MMKG nhỏ** cho một miền hẹp, **ưu tiên tiếng Việt**. Quy mô gợi ý: **50–150 thực thể**, **300–1.000 triple**, **200–500 ảnh**. → đã thu thập, dựng, duyệt sơ bộ bằng AI và duyệt bởi người (119 thực thể, 303 triple, 380 ảnh): `mmkg/`, `data_cards/mmkg_vi.md`, ADR-0050, ADR-0052
+- [x] Chạy **phương pháp tốt nhất** từ cấp độ 1/2 trên dữ liệu này. → 2 mô hình GNN của Visual Genome và đối chứng không đồ thị, dùng nguyên, không huấn luyện lại, 318 truy vấn × 3 seed: `results/tables/mmkg_transfer.csv`, `mmkg_transfer_groups.csv` (ADR-0053, báo cáo mục 8)
+- [x] Mô tả nguồn dữ liệu, cách liên kết ảnh – thực thể. → `data_cards/mmkg_vi.md` mục 2 và 5
+- [x] Phân tích **khả năng chuyển giao** (transferability). → VG → di sản Việt Nam: MRR tăng nhẹ nhưng đối chứng không đồ thị cũng đạt mức đó, nên mức tăng đến từ phép chiếu học trên VG chứ không từ đồ thị; tiếng Anh → tiếng Việt thất bại vì CLIP gom các câu tiếng Việt lại (`results/tables/mmkg_transfer_query_spread.csv`); báo cáo mục 8.3
 
 ### Cấp độ 4 – điểm cộng +1.0 đến +2.0
 
@@ -488,13 +490,13 @@ Nguồn: PDF §7. **Không bắt buộc** làm mọi mục ở cột Mở rộng
 
 Nguồn: PDF §8.
 
-- [ ] Mã nguồn: tiền xử lý, trích đặc trưng, tạo đồ thị, huấn luyện, đánh giá. Kèm file requirements/environment và hướng dẫn chạy lại.
+- [ ] Mã nguồn: tiền xử lý, trích đặc trưng, tạo đồ thị, huấn luyện, đánh giá. Kèm file requirements/environment và hướng dẫn chạy lại. → môi trường: `pyproject.toml` + `uv.lock`; hướng dẫn: [§19](#19-cài-đặt-và-chạy-lại)
 - [ ] Tập chia dữ liệu cố định hoặc mã tạo split; mô tả rõ cách phòng tránh rò rỉ.
 - [ ] Báo cáo kỹ thuật **khoảng 12–18 trang**, slide trình bày, và **bảng phân công đóng góp** từng thành viên.
 - [ ] Notebook hoặc giao diện nhỏ: nhập truy vấn → top-k kết quả → hiển thị quan hệ/đường đi giải thích.
 - [ ] Phân tích chi tiết **≥ 5 truy vấn thành công** và **≥ 5 truy vấn thất bại**.
 - [ ] Nếu làm cấp độ 2: bộ **≥ 20 truy vấn** đánh giá kèm mô tả cách xây dựng và kiểm tra.
-- [ ] Nếu làm cấp độ 3: MMKG tự xây kèm **data card**, nguồn ảnh/văn bản, cách tạo triple, điều kiện sử dụng dữ liệu. → đã thu thập, dựng, duyệt sơ bộ bằng AI và duyệt bởi người: `mmkg/`, `data_cards/mmkg_vi.md`, ADR-0050, ADR-0052
+- [x] Nếu làm cấp độ 3: MMKG tự xây kèm **data card**, nguồn ảnh/văn bản, cách tạo triple, điều kiện sử dụng dữ liệu. → đã thu thập, dựng, duyệt sơ bộ bằng AI và duyệt bởi người: `mmkg/`, `data_cards/mmkg_vi.md`, ADR-0050, ADR-0052
 - [ ] **Demo chạy trực tiếp** khi vấn đáp + **video dự phòng ≤ 5 phút**.
 
 ---
@@ -597,3 +599,10 @@ Repo đang được dựng song song. Các tài liệu sau là nơi tra cứu ch
 | TBD | TBD | TBD |
 | TBD | TBD | TBD |
 | TBD | TBD | TBD |
+
+---
+
+## 19. Cài đặt và chạy lại
+
+Cần cài gì và chạy lệnh gì cho từng cấp độ (1, 2, 3) và demo: xem [`REPRODUCE.md`](../../REPRODUCE.md).
+
